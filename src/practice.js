@@ -45,7 +45,7 @@ function levelBar(xp) {
 function updateChips() { drawStats(); }
 function buzz(p) { try { if (soundOn() && navigator.vibrate) navigator.vibrate(p); } catch (_) { } }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function bankFor(id) { return [...(QUICK[id] || []).map(q => ({ t: "mc", ...q })), ...(DRILL[id] || [])].map(q => ({ ...q, day: id })); }
+function bankFor(id) { return [...(QUICK[id] || []).map(q => ({ t: "mc", ...q })), ...(DRILL[id] || []), ...(TRANSFER[id] || []).map(q => ({ ...q, applied: true }))].map(q => ({ ...q, day: id })); }
 function parseNum(s) {
   s = String(s).trim().replace(/[−–]/g, "-").replace(/,/g, "").replace(/\s/g, "");
   if (!s) return NaN;
@@ -113,7 +113,7 @@ function renderPractice(id) {
   function ready(v) { answer = v; const b = document.getElementById("prgo"); if (b) b.disabled = v == null || v === ""; }
   function drawQ() {
     card.innerHTML = ""; card.classList.remove("pop-in"); void card.offsetWidth; card.classList.add("pop-in");
-    const tag = h("div", { class: "pr-type" }, (st.missed.has(cur.key) ? "다시 도전 · " : "") + TYPE_LABEL[cur.t] + (id === "mix" ? "  ·  " + cur.day.replace("day", "Day ") : ""));
+    const tag = h("div", { class: "pr-type" }, (st.missed.has(cur.key) ? "다시 도전 · " : "") + (cur.applied ? "응용 · " : "") + TYPE_LABEL[cur.t] + (id === "mix" ? "  ·  " + cur.day.replace("day", "Day ") : ""));
     card.append(tag, h("div", { class: "pr-ask" }, mascot(st.combo >= 3 ? "cheer" : "happy", 72), h("p", { class: "pr-q" }, cur.q)));
     if (cur.t === "mc") {
       const box = h("div", { class: "pr-opts" });

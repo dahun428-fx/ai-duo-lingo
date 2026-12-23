@@ -203,7 +203,7 @@ function renderHome() {
     h("div", { class: "hero" },
       h("div", { class: "eyebrow" }, "AI 학습 듀오링고"),
       h("h1", {}, "하루 30분, 문제로 익히는 ", h("em", {}, "AI 수학")),
-      h("p", {}, "과목을 고르고 챕터를 하나씩 깨 보세요. 챕터마다 읽을거리, 직접 만져보는 실습, 연습 문제 10개가 있습니다. 문제를 풀면 XP가 쌓이고 레벨이 오릅니다."),
+      h("p", {}, "과목을 고르고 챕터를 하나씩 깨 보세요. 챕터마다 읽을거리, 직접 만져보는 실습, 연습 문제 10개 이상이 있습니다. 문제를 풀면 XP가 쌓이고 레벨이 오릅니다."),
       h("div", { class: "btns" }, h("a", { class: "btn pri", href: "#" + nextL.id, style: "text-decoration:none" }, n ? "이어서 하기: " + chapterOf(nextL.id).ch.name : "첫 챕터 시작"), h("a", { class: "btn", href: "#practice-mix", style: "text-decoration:none" }, "전체 복습 퀴즈"), h("a", { class: "btn", href: "#speak", style: "text-decoration:none" }, "면접에서 말해보기"), h("a", { class: "btn", href: "#course-seq2seq", style: "text-decoration:none" }, "논문 코스로 보기"), h("button", { class: "btn", type: "button", onclick: openGlossary }, "용어 사전 (?)")),
       levelBar(STATS.xp),
       h("div", { class: "stats" }, h("div", {}, h("small", {}, "연속 학습"), h("b", {}, streak() + "일")), h("div", {}, h("small", {}, "누적 XP"), h("b", {}, STATS.xp)), h("div", {}, h("small", {}, "완료한 챕터"), h("b", {}, n + " / " + LESSONS.length)), h("div", {}, h("small", {}, "모은 별"), h("b", {}, totalStars + " / " + LESSONS.length * 3)))));
@@ -217,7 +217,7 @@ function renderHome() {
         ? h("a", { class: "node" + (done ? " done" : "") + (isNext ? " next" : ""), href: "#" + c.l, "aria-label": c.name }, isNext ? h("span", { class: "bubble" }, n ? "이어서" : "시작") : null, h("span", { class: "num" }, done ? "✓" : k + 1))
         : h("span", { class: "node locked", "aria-label": c.soon + " (준비 중)" }, h("span", { class: "num" }, k + 1));
       path.append(h("div", { class: "step", style: `--off:${off[k % 4]}px` }, node,
-        h("div", { class: "step-txt" }, h("b", {}, c.l ? c.name : c.soon), h("span", {}, c.l ? (st ? starText(st) + "  최고 " + STATS.best[c.l] + "%" : done ? "읽음 · 연습 전" : "읽기 + 실습 + 문제 10개") : "준비 중"))));
+        h("div", { class: "step-txt" }, h("b", {}, c.l ? c.name : c.soon), h("span", {}, c.l ? (st ? starText(st) + "  최고 " + STATS.best[c.l] + "%" : done ? "읽음 · 연습 전" : `읽기 + 실습 + 문제 ${bankFor(c.l).length}개`) : "준비 중"))));
     });
     lessonEl.append(h("section", { class: "unit u" + (si % 5) },
       h("div", { class: "unit-head" }, h("div", {}, h("small", {}, "과목 " + (si + 1)), h("h2", {}, sub.name), h("p", {}, sub.desc)),

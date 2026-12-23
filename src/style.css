@@ -363,3 +363,13 @@ input.codebox{font-size:14px}
 .pr-numrow{display:flex;gap:8px;align-items:stretch}
 .pr-numrow .pr-num{flex:1;min-width:0}
 .pr-numrow .sign-btn{min-width:64px;font-size:24px;border-radius:14px}
+
+/* 선택 심화 */
+.deep { border-inline-start: 4px solid var(--accent); }
+.deep > summary { line-height: 1.55; }
+.code-lab { padding: 14px; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.code-lab pre { margin: 0; white-space: pre-wrap; }
+.code-lab button { padding: 12px; text-align: left; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.code-lab button:is(:hover, [aria-pressed=true]) { border-color: var(--accent); box-shadow: inset 3px 0 var(--accent); }
+.code-lab .lab-result { margin: 0; }
+.lab-result:empty { display: none; }

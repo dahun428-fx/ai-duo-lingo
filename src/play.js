@@ -106,7 +106,7 @@ function nodeSheet(c, state) {
       h("button", { class: "nsheet-x", type: "button", "aria-label": "닫기", onclick: close }, ico("close")),
       h("small", {}, chapterOf(c.l).sub.name + " · 챕터 " + (chapterOf(c.l).k + 1)),
       h("h3", {}, c.name),
-      h("p", {}, best != null ? `연습 최고 기록 ${best}%  ${starText(stars(c.l))}` : state === "done" ? "레슨을 읽었어요. 연습 문제로 별을 모아 보세요." : "읽을거리와 실습, 문제 10개가 있어요. 약 30분."),
+      h("p", {}, best != null ? `연습 최고 기록 ${best}%  ${starText(stars(c.l))}` : state === "done" ? "레슨을 읽었어요. 연습 문제로 별을 모아 보세요." : `읽을거리와 실습, 문제 ${bankFor(c.l).length}개가 있어요. 약 30분.`),
       h("a", { class: "btn pri big", href: "#" + c.l, onclick: close }, ico("book"), state === "done" ? "레슨 다시 보기" : "레슨 시작  +5 XP"),
       h("a", { class: "btn big", href: "#practice-" + c.l, onclick: close }, ico("target"), "연습 문제  +10 XP씩"),
       SPEAK[c.l] ? h("a", { class: "btn big", href: "#speak-" + c.l, onclick: close }, ico("mic"), "면접에서 말해보기") : null));
