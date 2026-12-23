@@ -440,3 +440,30 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .xself{display:flex;flex-wrap:wrap;gap:8px}
 .xself .btn{flex:1;min-width:140px}
 .xref{margin:4px 0 -6px}
+
+/* 대학원 준비반 */
+.grad-banner,.grad-box,.grad-example { padding:clamp(16px,4vw,24px); margin:16px 0; border:2px solid var(--line); border-radius:20px; background:var(--card); overflow-wrap:anywhere }
+.grad-banner { background:linear-gradient(110deg,var(--accent-soft),var(--card)); border-color:color-mix(in srgb,var(--accent) 32%,var(--line)); margin-top:0 }
+.grad-banner b { font:400 23px var(--f-display) }
+.grad-banner progress { width:100%; height:12px; accent-color:var(--accent) }
+.grad-banner p,.grad-box p { margin:10px 0; white-space:pre-wrap }
+.grad-actions,.grad-row { display:flex; align-items:center; gap:10px }
+.grad-actions { flex-wrap:wrap }
+.grad-row { justify-content:space-between }
+.grad-week { margin:10px 0 }
+.grad-week summary { padding:12px 0 }
+.grad-week a { min-height:48px; padding:9px 0; line-height:1.45; border-top:1px solid var(--line); text-decoration:none; color:var(--ink) }
+.grad-week small { flex:none; color:var(--good); font-weight:bold }
+.grad-note { color:var(--muted); font-size:15px }
+.grad-example,.grad-copy { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.85 }
+.grad-example { background:var(--accent-soft); border:0 }
+.grad-options { display:grid; gap:10px; grid-template-columns:minmax(0,1fr) }
+.grad-options button { padding:13px; font:inherit; text-align:left; color:var(--ink); background:var(--card); cursor:pointer; border:2px solid var(--line); border-radius:14px; overflow-wrap:anywhere }
+.grad-options button:disabled { cursor:default; opacity:.55 }
+.grad-options button.correct { background:var(--good-soft); color:var(--good); border-color:var(--good); opacity:1 }
+.grad-options button:enabled:hover { border-color:var(--accent) }
+.grad-box details { margin:14px 0 }
+.grad-checks label { display:flex; gap:10px; padding:10px 0; cursor:pointer }
+.grad-checks input { flex:none; width:20px; height:20px; accent-color:var(--accent) }
+.grad-task .btn { width:100% }
+.grad-box :empty:not(input) { margin:0 }

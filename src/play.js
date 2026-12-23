@@ -119,6 +119,7 @@ function renderPath() {
   const all = n === LESSONS.length;
   const say = all ? "지금 열린 챕터를 모두 끝냈어요! 복습으로 별 세 개를 채워 볼까요?" : !n && !STATS.xp ? "안녕하세요, 저는 벡이예요. 첫 챕터부터 같이 가요!" : todayXp() >= DAILY_GOAL ? "오늘 목표 달성! 내일도 만나요." : s >= 2 ? `${s}일째 이어 가는 중이에요. 오늘도 한 챕터만!` : "오늘은 「" + chapterOf(nextL.id).ch.name + "」 차례예요.";
   lessonEl.append(
+    gradBanner(),
     h("section", { class: "greet" }, mascot(all || todayXp() >= DAILY_GOAL ? "cheer" : "happy", 80),
       h("div", { class: "say" }, h("p", {}, say), h("a", { class: "btn pri big", href: all ? "#practice-mix" : "#" + nextL.id }, ico("play"), all ? "전체 복습" : n ? "이어서 하기" : "시작하기"))),
     goalRing(), vocabQuest());

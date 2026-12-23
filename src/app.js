@@ -51,7 +51,7 @@ function nextLesson() { return LESSONS.find(x => !DONE.has(x.id)) || LESSONS[0];
 function buildRail(cur) {
   rail.innerHTML = "";
   const link = (id, dn, title, done, soon, extra) => h("a", { href: "#" + id, class: (id === cur || "practice-" + id === cur || (id === "vocab" && cur.startsWith("vocab")) ? "on " : "") + (soon ? "soon" : "") }, h("span", { class: "dn" }, dn), h("span", {}, title, extra ? h("small", { class: "st" }, extra) : null), done != null ? h("span", { class: "ck" + (done ? " done" : "") }) : null);
-  rail.append(h("h4", {}, "홈"), link("home", "⌂", "학습 지도"), link("practice-mix", "✦", "전체 복습 퀴즈"), link("vocab", "▦", "단어장", null, false, vocabRailNote()), link("course-seq2seq", "▤", "논문 코스: Seq2Seq"), link("speak", "◉", "면접에서 말해보기"), link("refs", "§", "참고 자료"), link("settings", "⚙", "앱 설치와 진도"), h("a", { href: "#", onclick: e => { e.preventDefault(); rail.classList.remove("open"); openGlossary(); } }, h("span", { class: "dn" }, "?"), h("span", {}, "용어 사전")));
+  rail.append(h("h4", {}, "홈"), link("home", "⌂", "학습 지도"), link("grad", "◇", "대학원 준비반"), link("practice-mix", "✦", "전체 복습 퀴즈"), link("vocab", "▦", "단어장", null, false, vocabRailNote()), link("course-seq2seq", "▤", "논문 코스: Seq2Seq"), link("speak", "◉", "면접에서 말해보기"), link("refs", "§", "참고 자료"), link("settings", "⚙", "앱 설치와 진도"), h("a", { href: "#", onclick: e => { e.preventDefault(); rail.classList.remove("open"); openGlossary(); } }, h("span", { class: "dn" }, "?"), h("span", {}, "용어 사전")));
   SUBJECTS.forEach(sub => {
     rail.append(h("h4", {}, sub.stage + " " + sub.name));
     if (!sub.chapters.some(c => c.l)) { rail.append(h("a", { class: "soon locked", "aria-disabled": "true" }, h("span", { class: "dn" }, "·"), h("span", {}, sub.chapters.length + "개 챕터", h("small", { class: "st" }, "준비 중")))); return; }
@@ -277,6 +277,13 @@ function route() {
   document.querySelector(".page").hidden = !!prac; document.getElementById("practice").hidden = !prac; document.getElementById("fab").hidden = !!prac;
   document.body.classList.toggle("focus-practice", !!prac); drawTabs(id || "home");
   if (prac) { buildRail(id); rail.classList.remove("open"); window.scrollTo(0, 0); if (xpl) { renderExplain(); document.title = "내 말로 설명하기 · AI 듀오링고"; } else if (voc) { renderVocabPlay(); document.title = "단어장 복습 · AI 듀오링고"; } else { renderPractice(id.slice(9)); document.title = "연습 · AI 듀오링고"; } return; }
+  if (id === "grad" || (/^grad-[1-9]\d{0,2}$/.test(id) && +id.slice(5) <= gradDays.length)) {
+    buildRail("grad"); rail.classList.remove("open");
+    renderGrad(Number(id.slice(5)));
+    document.title = "대학원 준비반 · AI 듀오링고";
+    window.scrollTo(0, 0);
+    return;
+  }
   if (!byId[id] && id !== "course-seq2seq" && id !== "refs" && id !== "settings" && id !== "speak" && id !== "vocab" && id !== "vocab-dict" && !(id.startsWith("speak-") && SPEAK[id.slice(6)])) id = "home";
   buildRail(id);
   if (id === "home") renderPath(); else if (id === "course-seq2seq") renderCourse(); else if (id === "roadmap") renderRoadmap(); else if (id === "refs") renderRefs(); else if (id === "settings") renderSettings(); else if (id === "speak") renderSpeakList(); else if (id === "vocab" || id === "vocab-dict") renderVocab(); else if (id.startsWith("speak-")) renderSpeak(id.slice(6)); else renderLesson(byId[id]);

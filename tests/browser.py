@@ -28,6 +28,58 @@ def exercise(page, url):
     page.context.set_offline(True)
     page.reload()
     assert page.evaluate("DONE.has('day09')")
+    page.set_viewport_size(dict(width=360, height=800))
+    page.locator('.grad-banner a[href="#grad"]').click()
+    assert page.locator('.grad-week').count() == 24
+    assert page.locator('.grad-week a').count() == 120
+    page.locator('.grad-week a[href="#grad-1"]').click()
+    page.locator('.grad-options button').filter(has_text='12/5').click()
+    assert page.locator('.grad-task').is_hidden()
+    page.reload()
+    page.locator('.grad-options button').filter(has_text='5/12').click()
+    assert '재도전' in page.locator('.grad-options ~ [role=status]').inner_text()
+    assert page.locator('.grad-finish').is_disabled()
+    page.locator('.grad-model summary').click()
+    page.locator('.grad-finish').click()
+    page.locator('.grad-task a.btn').click()
+    page.wait_for_function("gradLast===2")
+    page.reload()
+    assert page.evaluate("gradSummary().count === 1 && gradSummary().next === 2")
+    page.locator('.grad-options + details summary').click()
+    page.wait_for_function("gradState[2].hint")
+    print(page.evaluate("""() => {
+      const check = (test, reason) => { if (!test) throw Error(reason); };
+      const get = s => document.querySelector(s);
+      const initial = STATS.xp;
+      for (let n = 2; n <= 120; n++) {
+        renderGrad(n);
+        check(![...lessonEl.childNodes].some(c=>c.nodeType===3 && c.textContent.trim()), 'unexpected text '+n);
+        check(lessonEl.textContent.includes('읽기 연습 ·') === (n%5===4), 'reading '+n);
+        const buttons = [...document.querySelectorAll('.grad-options button')];
+        check(buttons.length === 3, 'choices '+n);
+        if (n === 6) check(get('.grad-box').textContent.includes(GRAD[0].retry[0]), 'remediation');
+        if (n === 8) check(get('.grad-box').textContent.includes(gradDays[0][3]), 'spaced review');
+        buttons.find(b => b.textContent === gradDays[n-1][4][0]).click();
+        check(gradState[n].first === (n !== 2), 'first '+n);
+        get('.grad-model').open = true;
+        get('.grad-model').ontoggle();
+        if (n%5 === 0 && n !== 5) {
+          document.querySelectorAll('.grad-checks input').forEach(el => el.click());
+          check(gradScore(gradState[n]) === 3, 'checks '+n);
+        }
+        get('.grad-finish').click();
+        get('.grad-finish').click();
+        check(gradState[n].done && !get('.grad-task').hidden, 'progress '+n);
+        check(document.documentElement.scrollWidth <= innerWidth, 'overflow '+n);
+      }
+      check(STATS.xp === initial + 119*5, 'duplicate credit');
+      const code = exportCode();
+      Object.keys(gradState).forEach(k => delete gradState[k]);
+      importCode(code);
+      check(gradSummary().count===120 && !gradSummary().next && gradScore(gradState[120])===3, 'import');
+      check(DONE.size===1, 'legacy lessons');
+      return '120 daily lessons, 24 missions, review, XP and transfer passed';
+    }"""))
     for mode, width in [('step', 360), ('all', 1280)]:
         page.set_viewport_size(dict(width=width, height=800))
         page.evaluate("m => setReadMode(m)", mode)

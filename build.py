@@ -45,9 +45,26 @@ for file in sorted(glob.glob(f'{HERE}/transfer/*.json')):
 expected={p['id'] for p in pages if p.get('lesson')}
 if transfer.keys()!=expected:
     raise ValueError(f'Application question mismatch: {transfer.keys() ^ expected}')
+# 대학원 준비반에서는 일차 번호가 저장된 진도의 키다.
+def strings(values, size):
+    return isinstance(values,list) and len(values)==size and all(isinstance(v,str) and v.strip() for v in values)
+
+weeks=[]
+for file in sorted(glob.glob(f'{HERE}/grad/*.json')):
+    with open(file,encoding='utf-8') as source:
+        weeks.extend(json.load(source))
+if [w['week'] for w in weeks]!=list(range(1,25)):
+    raise ValueError('Expected exactly weeks 1 through 24 in order')
+for w in weeks:
+    if not (w['title'].strip() and w['ref'] in expected and len(w['days'])==5 and
+            strings(w['retry'],2) and strings(w['rubric'],3)):
+        raise ValueError(f"Invalid week {w['week']}")
+    for n,day in enumerate(w['days'],1):
+        if not (strings(day[:4]+day[5:],8) and strings(day[4],3) and len(set(day[4]))==3):
+            raise ValueError(f"Invalid lesson in week {w['week']}, day {n}")
 scripts=['data','widgets','labs','play','refs','practice-data','practice','dict-data',
-         'vocab','explain','speak-data','speak','app','pwa']
-js='\n'.join([inline_data('PAGES',pages),inline_data('TRANSFER',transfer)] +
+         'vocab','explain','speak-data','speak','grad','app','pwa']
+js='\n'.join([inline_data('PAGES',pages),inline_data('TRANSFER',transfer),inline_data('GRAD',weeks)] +
              [open(f'{HERE}/{name}.js').read() for name in scripts])
 html=f'''<!doctype html>
 <html lang="ko">

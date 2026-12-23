@@ -27,13 +27,13 @@ function snapshot() {
 function b64(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
 function unb64(t) { return JSON.parse(decodeURIComponent(escape(atob(t)))); }
 // 진도 코드에는 단어장 상태도 싣는다(서버로 보내는 snapshot()은 그대로). 합칠 때는 카드마다 더 최근 복습 기록이 남는다.
-function exportCode() { return "AIDUO2." + b64({ ...snapshot(), vocab: vSnapshot() }); }
+function exportCode() { return "AIDUO2." + b64({ ...snapshot(), vocab: vSnapshot(), grad: gradSnapshot() }); }
 function importCode(code) {
   const m = String(code).trim().match(/^AIDUO([12])\.([A-Za-z0-9+/=]+)$/);
   if (!m) throw new Error("진도 코드 형식이 아니에요.");
   let d; try { d = unb64(m[2]); } catch (_) { d = null; }
   if (!d || !Array.isArray(d.done)) throw new Error("진도 코드를 읽을 수 없어요.");
-  if (m[1] === "2") { mergeIn(d); mergeVocab(d.vocab); return; }
+  if (m[1] === "2") { mergeIn(d); mergeVocab(d.vocab); mergeGrad(d.grad); return; }
   // 예전 코드(총 XP만 있음): 모자란 만큼을 이 기기 칸에 더한다
   const st = d.stats || {};
   mergeIn({ done: d.done, days: st.days, best: st.best, spoke: st.spoke });
@@ -138,11 +138,11 @@ function renderSettings() {
   const inp = h("textarea", { class: "codebox", rows: 4, placeholder: "다른 기기에서 복사한 진도 코드를 붙여 넣으세요", "aria-label": "가져올 진도 코드" });
   const msg = h("p", { class: "w-hint", role: "status" });
   const sync = h("section", { class: "setbox" }, h("h2", {}, "진도 코드로 옮기기 (서버 없이)"),
-    h("p", {}, "서버에 연결하지 않았을 때 쓰는 방법입니다. 한쪽에서 코드를 복사해 다른 쪽에 붙여 넣으면 두 기기의 기록이 합쳐집니다."),
+    h("p", {}, "대학원 준비반의 일차별 진도는 서버를 연결해도 이 코드로 옮겨야 합니다. 한쪽에서 코드를 복사해 다른 쪽에 붙여 넣으면 두 기기의 기록이 합쳐집니다."),
     h("h3", {}, "이 기기의 진도 코드"), out,
     h("button", { class: "btn", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(out.value); msg.textContent = "복사했어요."; } catch (_) { out.select(); msg.textContent = "코드를 길게 눌러 복사하세요."; } } }, "코드 복사"),
     h("h3", {}, "다른 기기의 진도 가져오기"), inp,
-    h("button", { class: "btn pri", type: "button", onclick: () => { try { importCode(inp.value); out.value = exportCode(); inp.value = ""; buildRail("settings"); msg.textContent = `가져왔어요. 지금 ${STATS.xp} XP, 완료 ${LESSONS.filter(x => DONE.has(x.id)).length}개입니다.`; } catch (e) { msg.textContent = e.message || "진도 코드를 읽을 수 없어요."; } } }, "가져오기"), msg);
+    h("button", { class: "btn pri", type: "button", onclick: () => { try { importCode(inp.value); out.value = exportCode(); inp.value = ""; buildRail("settings"); msg.textContent = `가져왔어요. 지금 ${STATS.xp} XP, 챕터 ${LESSONS.filter(x => DONE.has(x.id)).length}개, 준비반 ${gradSummary().count}일 완료입니다.`; } catch (e) { msg.textContent = e.message || "진도 코드를 읽을 수 없어요."; } } }, "가져오기"), msg);
   const sw = (label, get, set) => { const b = h("button", { class: "switch", type: "button", role: "switch", "aria-checked": String(get()), "aria-label": label }); b.addEventListener("click", () => { set(!get()); b.setAttribute("aria-checked", String(get())); }); return h("div", { class: "setrow" }, h("span", {}, label), b); };
   const prefs = h("section", { class: "setbox" }, h("h2", {}, "화면과 소리"),
     sw("효과음", soundOn, v => { try { localStorage.setItem("aiduo-sound", v ? "1" : "0"); } catch (_) { } if (v) sfx("ok"); }),
